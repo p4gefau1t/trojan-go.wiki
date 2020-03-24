@@ -57,7 +57,7 @@
     "ssl": {
         "cert": "your_cert.crt",
         "key": "your_key.key",
-        "alpn_port_override": 1234
+        "fallback_port": 1234
     }
 }
 
@@ -71,7 +71,7 @@
 
 如果TLS连接建立后，检测到TLS的内容非法，将TLS连接代理到本地127.0.0.1:80上的HTTP服务，这时远端看起来就是一个HTTPS的网站页面。
 
-如果TLS握手都失败了，说明对方使用的不是TLS协议进行主动探测，此时Trojan-Go将连接代理到本地127.0.0.1:1234上运行的HTTPS服务，本地HTTPS服务器也会检测到连接不是TLS连接，返回一个400 Bad Reqeust的HTTP页面。alpn_port_override是一个可选选项，如果没有填写，Trojan-Go会直接终止连接。
+如果TLS握手都失败了，说明对方使用的不是TLS协议进行主动探测，此时Trojan-Go将连接代理到本地127.0.0.1:1234上运行的HTTPS服务，本地HTTPS服务器也会检测到连接不是TLS连接，返回一个400 Bad Reqeust的HTTP页面。fallback_port是一个可选选项，如果没有填写，Trojan-Go会直接终止连接。
 
 如果TLS连接建立，并且确认是Trojan协议，而且密码正确，那么服务器将解析来自客户端的请求并进行代理。
 
