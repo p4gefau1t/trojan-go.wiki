@@ -26,15 +26,42 @@
 
 在开始之前，你需要
 
-- 一个服务器，且未被GFW封锁
+- 一个服务器，且未被GFW封锁。
 
 - 一个域名，可以使用免费的域名服务，如.tk等。但是免费域名有被GFW无差别封锁的风险。
 
-- 密钥和证书，建议使用Let's Encrypt等免费的证书签发机构申请签发，增强安全性的同时可以使得你的服务器和客户端的握手过程和正常HTTPS站点一致。也可以使用自己签发的证书，但是由于没有CA签名，需要在每个客户端配置证书文件以认证服务器身份。Trojan-Go支持letsencrypt证书的自动申请，也可以使用脚本快速完成(acme.sh)。
+- Trojan-Go，可以从release页面下载。
 
-- Trojan-Go
+### 配置证书
 
-### 服务器配置
+为了伪装成一个正常的HTTPS站点，也为了保证通讯的安全，我们需要一份经过权威证书机构签名的证书。Trojan-Go支持从Let's Encrypt自动申请证书。首先将你的域名正确解析到你的服务器IP。然后准备好一个邮箱地址，合乎邮箱地址规则即可，不需要真实邮箱地址。保证你的服务器443和80端口没有被其他程序（nginx，apache，正在运行的Trojan等）占用。然后执行
+
+```
+sudo ./trojan-go -cert request
+```
+
+按照屏幕提示填入相关信息。如果操作成功，当前目录下将得到四个文件
+
+- server.key 服务器私钥
+
+- server.crt 经过Let's Encrypt签名的服务器证书
+
+- user.key 用户Email对应的私钥
+
+- domain_info.json 域名和用户Email信息
+
+备份好这些文件，不要将.key文件分享给其他任何人，否则你的身份可能被冒用。
+
+证书的有效期通常是三个月，你可以使用
+
+
+```
+sudo ./trojan-go -cert renew
+```
+
+进行证书更新。更新之前请确保同目录下有上述的四个文件。
+
+### 服务端配置
 
 我们的目标是，使得你的服务器和正常的HTTPS网站表现相同。
 
@@ -53,19 +80,15 @@
         "your_awesome_password"
     ],
     "ssl": {
-        "cert": "your_cert.crt",
-        "key": "your_key.key",
+        "cert": "server.crt",
+        "key": "server.key",
         "fallback_port": 1234
     }
 }
 
 ```
 
-这个配置文件使Trojan-Go在服务器的所有IPv4地址上监听443端口，使用your_cert.crt和your_key.key作为证书和密钥进行TLS握手。如果你需要同时监听IPv6和IPv4地址，可以使用
-
-```
-"local_addr": "::",
-```
+这个配置文件使Trojan-Go在服务器的所有网卡上监听443端口，使用server.crt和server.key作为证书和密钥进行TLS握手。你应该使用比较长和比较复杂的密码，同时确保这里的密码password和客户端是相同的。
 
 如果TLS连接建立后，检测到TLS的内容非法，将TLS连接代理到本地127.0.0.1:80上的HTTP服务，这时远端看起来就是一个HTTPS的网站页面。
 
@@ -96,3 +119,7 @@
 ```
 
 这个客户端配置使Trojan-Go开启一个监听在本地1080端口的socks5代理，远端服务器为your_awesome_server:443，your_awesome_server可以是IP或者域名。sni字段应当填写你申请证书的对应域名，或者你自己签发证书时证书的Common Name，而且必须一致。SNI字段在TLS协议中是**明文传送**的(目的是使服务器提供相应证书)，所以不要填写类似google.com等已经被封锁的域名，否则很有可能导致你的服务器也被封锁。
+
+### 自定义配置
+
+上面只进行了最简单的配置，但已足够隐蔽和安全。如果你需要更多关于配置文件的信息，参考[这里](https://github.com/p4gefau1t/trojan-go/wiki/%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6)。
