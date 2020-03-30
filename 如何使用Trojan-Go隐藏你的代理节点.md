@@ -118,7 +118,7 @@ sudo ./trojan-go -cert renew
 }
 ```
 
-这个客户端配置使Trojan-Go开启一个监听在本地1080端口的socks5代理，远端服务器为your_awesome_server:443，your_awesome_server可以是IP或者域名。sni字段应当填写你申请证书的对应域名，或者你自己签发证书时证书的Common Name，而且必须一致。SNI字段在TLS协议中是**明文传送**的(目的是使服务器提供相应证书)，所以不要填写类似google.com等已经被封锁的域名，否则很有可能导致你的服务器也被封锁。
+这个客户端配置使Trojan-Go开启一个监听在本地1080端口的socks5/http代理（自动识别），远端服务器为your_awesome_server:443，your_awesome_server可以是IP或者域名。sni字段应当填写你申请证书的对应域名，或者你自己签发证书时证书的Common Name，而且必须一致。SNI字段在TLS协议中是**明文传送**的(目的是使服务器提供相应证书)，所以不要填写类似google.com等已经被封锁的域名，否则很有可能导致你的服务器也被封锁。
 
 ### 自定义配置
 
