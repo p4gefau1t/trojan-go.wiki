@@ -1,1 +1,1 @@
-这里是Trojan-Go的wiki页面。可以在右侧导航栏查看完整的配置文件说明，和一个简明的配置教程。
+Wiki已经弃用，请使用Trojan-Go文档 https://p4gefau1t.github.io/trojan-go/
